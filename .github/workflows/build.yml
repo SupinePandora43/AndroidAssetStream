@@ -10,6 +10,9 @@ on:
 jobs:
   Build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
 
@@ -50,6 +53,8 @@ jobs:
     needs: Build
     runs-on: ubuntu-latest
     if: github.ref_name == 'main'
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
 
