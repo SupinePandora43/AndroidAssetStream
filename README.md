@@ -15,69 +15,46 @@ over the whole asset when the platform maps it into memory.
 using Android.Content.Res;
 using AndroidAssetStream;
 
-// Open an asset for random access.
-using AssetStream asset = AssetStream.Open(assets, "game/data/Map.rvdata2", AssetMode.Random);
+// Full declaration — e.g. inside an Activity:
+AssetManager assets = Assets;
 
-// Use it like any other Stream.
-asset.CopyTo(outputStream);
+// Opens assets/mydata/data.bin
+using AssetStream asset = AssetStream.Open(assets, "mydata/data.bin", AssetMode.Buffer);
 
-// Or seek / read / query the length.
-long length = asset.Length;
-asset.Position = 0;
-int read = asset.Read(buffer);
+// Use it like any other stream — e.g. with BinaryReader:
+using var reader = new BinaryReader(asset);
+// ... read / seek as needed
+```
 
-// Or grab the whole thing as a zero-copy span (when mapped):
+Or grab the whole thing as a zero-copy span (when mapped):
+
+```csharp
 if (asset.TryGetBuffer(out ReadOnlySpan<byte> bytes))
 {
     // use `bytes` without copying
 }
+
+// Unsafe alternative (requires an unsafe context):
+byte* bytes = asset.BufferUnsafe;
 ```
 
-`AssetMode` selects the native open mode: `Random` (seekable), `Streaming`, or `Buffer`
-(mapped into memory). `AssetStream` is a normal `IDisposable` — disposing it closes the
-underlying `AAsset` handle.
+`AssetMode` mirrors `AASSET_MODE_*` in `asset_manager.h`:
+
+- `Unknown` — no specific information about how the data will be accessed.
+- `Random` — read chunks, and seek forward and backward.
+- `Streaming` — read sequentially, with an occasional forward seek.
+- `Buffer` — the caller plans to ask for a read-only buffer with all data (mapped into memory).
+
+`AssetStream` is a normal `IDisposable` — disposing it closes the underlying `AAsset` handle.
 
 ## Building
 
-The library targets `net10.0-android` and `net11.0-android`.
+Targets `net10.0-android` and `net11.0-android`. Requirements:
 
-### Java (JDK)
-
-.NET Android builds require a JDK on the machine (or CI runner). **JDK 17** (or 21) is
-recommended.
-
-1. Install a JDK — e.g. `sudo apt install openjdk-17-jdk` on Debian/Ubuntu, or download one
-   from <https://adoptium.net>.
-2. Make sure `javac` is on your `PATH` and point `JAVA_HOME` at the JDK home:
-
-   ```bash
-   export JAVA_HOME=$(dirname "$(dirname "$(readlink -f "$(which javac)")")")
-   ```
-
-The .NET Android SDK resolves the JDK from `JAVA_HOME` (falling back to `javac` on `PATH`).
-In CI this is handled by `actions/setup-java` — see `.github/workflows/build.yml`.
-
-### Android SDK
-
-The library compiles against API 36 (`net10.0-android`) and API 37 (`net11.0-android`), so install
-those platforms plus the command-line tools and build-tools, then accept the licenses:
-
-```bash
-sdkmanager "platform-tools" "platforms;android-36" "platforms;android-37.0" "build-tools;36.1.0"
-sdkmanager --licenses
-```
-
-Point `ANDROID_SDK_ROOT` (and/or `ANDROID_HOME`) at the SDK directory; the .NET Android workload
-resolves the compile platform from it. In CI this is handled by `android-actions/setup-android`.
-
-### .NET
-
-```bash
-dotnet workload install android
-dotnet build -c Release
-dotnet pack -c Release
-```
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+- **Java** — JDK 17 (or 21; JDK 25 currently breaks `net10.0-android`), with `JAVA_HOME` set.
+- **Android SDK** — `ANDROID_SDK_ROOT` pointing at an SDK containing:
+  - `platform-tools`
+  - `platforms;android-36`
+  - `platforms;android-37.0`
+  - `build-tools;36.1.0`
+- **.NET** — `dotnet workload install android`, then `dotnet build -c Release` / `dotnet pack -c Release`.
