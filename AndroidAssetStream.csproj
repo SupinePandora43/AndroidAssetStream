@@ -20,9 +20,11 @@
 		<PackageTags>android;asset;aasset;ndk;stream</PackageTags>
 		<RepositoryType>git</RepositoryType>
 		<RepositoryUrl>https://github.com/SupinePandora43/AndroidAssetStream</RepositoryUrl>
+		<PublishRepositoryUrl>true</PublishRepositoryUrl>
 	</PropertyGroup>
 
 	<ItemGroup>
+		<PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101" PrivateAssets="All" />
 		<None Include="README.md" Pack="true" PackagePath="/" />
 		<None Include="LICENSE" Pack="true" PackagePath="/" />
 	</ItemGroup>

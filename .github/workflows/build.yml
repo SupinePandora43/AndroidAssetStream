@@ -15,6 +15,8 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # full history for SourceLink
 
       - name: Set up JDK
         uses: actions/setup-java@v4
@@ -58,6 +60,8 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # full history for SourceLink
 
       - name: Set up JDK
         uses: actions/setup-java@v4
