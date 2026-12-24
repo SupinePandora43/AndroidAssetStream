@@ -1,0 +1,81 @@
+name: Main CI
+
+on:
+  push:
+    branches: [ '*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  Build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 platforms;android-37 build-tools;36.1.0'
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Install .NET Android workload
+        run: dotnet workload install android
+
+      - name: Build
+        run: dotnet build AndroidAssetStream.csproj -c Release
+
+      - name: Pack
+        run: |
+          version_suffix=dev-$(date -u +%Y%m%d%H%M%S)-$(git rev-parse --short "${GITHUB_SHA}")
+          dotnet pack AndroidAssetStream.csproj -c Release --version-suffix "$version_suffix" -o ./artifacts
+
+      - name: Upload to GitHub Packages
+        run: |
+          dotnet nuget add source --username ${{ github.actor }} --password ${{ github.token }} --store-password-in-clear-text --name github "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
+          dotnet nuget push ./artifacts/*.nupkg --api-key ${{ github.token }} --source github --skip-duplicate
+          dotnet nuget push ./artifacts/*.snupkg --api-key ${{ github.token }} --source github --skip-duplicate
+
+  Deploy:
+    needs: Build
+    runs-on: ubuntu-latest
+    if: github.ref_name == 'main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 platforms;android-37 build-tools;36.1.0'
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Install .NET Android workload
+        run: dotnet workload install android
+
+      - name: Pack
+        run: dotnet pack AndroidAssetStream.csproj -c Release -o ./artifacts
+
+      - name: Publish to NuGet.org
+        run: |
+          dotnet nuget push ./artifacts/*.nupkg -k ${{ secrets.NUGET_TOKEN }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+          dotnet nuget push ./artifacts/*.snupkg -k ${{ secrets.NUGET_TOKEN }} --source https://api.nuget.org/v3/index.json --skip-duplicate
