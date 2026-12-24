@@ -22,7 +22,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: 'platform-tools platforms;android-36 platforms;android-37 build-tools;36.1.0'
+          packages: 'platform-tools platforms;android-36 platforms;android-37.0 build-tools;36.1.0'
 
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
@@ -62,7 +62,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: 'platform-tools platforms;android-36 platforms;android-37 build-tools;36.1.0'
+          packages: 'platform-tools platforms;android-36 platforms;android-37.0 build-tools;36.1.0'
 
       - name: Set up .NET
         uses: actions/setup-dotnet@v4

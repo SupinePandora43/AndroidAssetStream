@@ -63,7 +63,7 @@ The library compiles against API 36 (`net10.0-android`) and API 37 (`net11.0-and
 those platforms plus the command-line tools and build-tools, then accept the licenses:
 
 ```bash
-sdkmanager "platform-tools" "platforms;android-36" "platforms;android-37" "build-tools;36.1.0"
+sdkmanager "platform-tools" "platforms;android-36" "platforms;android-37.0" "build-tools;36.1.0"
 sdkmanager --licenses
 ```
 
