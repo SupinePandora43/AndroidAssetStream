@@ -42,8 +42,9 @@ jobs:
 
       - name: Pack
         run: |
-          version_suffix=dev-$(date -u +%Y%m%d%H%M%S)-$(git rev-parse --short "${GITHUB_SHA}")
-          dotnet pack AndroidAssetStream.csproj -c Release --version-suffix "$version_suffix" -o ./artifacts
+          base_version=$(sed -n 's:.*<Version>\([^<]*\)</Version>.*:\1:p' AndroidAssetStream.csproj)
+          dev_version="${base_version}-dev-$(date -u +%Y%m%d%H%M%S)-$(git rev-parse --short "${GITHUB_SHA}")"
+          dotnet pack AndroidAssetStream.csproj -c Release -p:PackageVersion="$dev_version" -o ./artifacts
 
       - name: Upload to GitHub Packages
         run: |
